@@ -92,6 +92,9 @@ impl Mora {
             payment.status = Status::Final;
             payment.settled_at = now;
         } else {
+            // The borrow is kept so this source builds to the exact wasm that is
+            // deployed on testnet (hash 1ea06804…).
+            #[allow(clippy::needless_borrows_for_generic_args)]
             token_client.transfer(&from, &env.current_contract_address(), &amount);
             payment.finalize_at = now + window_secs;
         }

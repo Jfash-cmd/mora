@@ -9,6 +9,7 @@
 <p align="center">
   <img src="https://img.shields.io/badge/Stellar-testnet-000000?logo=stellar&logoColor=white" alt="Stellar testnet">
   <img src="https://img.shields.io/badge/Soroban-Rust_SDK_30-7d00ff" alt="Soroban">
+  <a href="https://github.com/Jfash-cmd/mora/actions/workflows/ci.yml"><img src="https://github.com/Jfash-cmd/mora/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <img src="https://img.shields.io/badge/contract_tests-18_of_18-2ea043" alt="18 of 18 contract tests pass">
   <a href="LICENSE"><img src="https://img.shields.io/badge/licence-MIT-blue" alt="MIT"></a>
   <a href="https://stellar.expert/explorer/testnet/contract/CCAKFXWQIG22SBVB54ARYWTWIIXSI2PECHH6CL2EWZKSZRTGIEXX6OWU"><img src="https://img.shields.io/badge/contract-live_on_testnet-16a06a" alt="Contract on testnet"></a>
@@ -23,7 +24,8 @@ A crypto payment is final the moment you press send. Paste the wrong address, or
 **The contract:** one Soroban contract, [267 lines of Rust](contracts/mora/src/lib.rs), with no owner, no admin key and no upgrade function. Money can only go back to the sender or on to the person paid. Live on testnet at [`CCAKFX…6OWU`](https://stellar.expert/explorer/testnet/contract/CCAKFXWQIG22SBVB54ARYWTWIIXSI2PECHH6CL2EWZKSZRTGIEXX6OWU).<br>
 **Every path proven on testnet:** sent and undone, sent and finalized by someone with no special rights, confirmed early, and paid to a shop that turned undo off. Each has its transactions linked in [docs/testnet-run.md](docs/testnet-run.md).<br>
 **Refused on testnet, too:** undoing twice (`NotPending`), finalizing early (`WindowOpen`), undoing a payment that doesn't exist (`NotFound`).<br>
-**18 of 18 contract tests pass** (`cargo test`), from "only the sender can undo" to "a payment that can't be delivered comes back instead of getting stuck".<br>
+**What runs on testnet is this code:** `stellar contract build` on this repo gives wasm hash `1ea06804…47d2`, the same hash as the deployed contract.<br>
+**18 of 18 contract tests pass** (`cargo test`), clippy reports nothing, and CI runs both on every push. The tests go from "only the sender can undo" to "a payment that can't be delivered comes back instead of getting stuck".<br>
 **Cost:** a send is about **0.108 XLM** in network fees, most of it rent for the payment record; an undo about **0.0008 XLM**. Mora itself charges nothing.<br>
 **Six checks before you send** decide the window: the account exists, it can accept XLM, it doesn't need a memo, you've paid it before, it isn't a lookalike of a contact, and the amount is normal.<br>
 **Why Stellar, in four lines:**<br>
@@ -96,6 +98,13 @@ Run on 19 December 2026 against the deployed contract ([docs/testnet-run.md](doc
 | **3 of 3 bad calls refused** | Undo twice: `NotPending` (#4). Finalize before the deadline: `WindowOpen` (#6). Undo a payment that doesn't exist: `NotFound` (#3). | [docs/testnet-run.md](docs/testnet-run.md) |
 | **0.108 XLM a send, 0.0008 XLM an undo** | Network fees. Most of a send is rent for the payment record, which is kept for 7 days of ledgers so any payment can still be settled. | [docs/testnet-run.md](docs/testnet-run.md), [lib.rs#L27](contracts/mora/src/lib.rs#L27) |
 
+### Same code as on chain
+
+| Check | Result |
+|---|---|
+| `stellar contract build` (Stellar CLI 30.1.0, Rust 1.100.1) | Wasm hash `1ea068042fec1dbfe209d6f9ae138ce60169f02f2561c91051bdc2a2ddd547d2` |
+| Hash of the contract deployed at `CCAKFX…6OWU` | `1ea068042fec1dbfe209d6f9ae138ce60169f02f2561c91051bdc2a2ddd547d2` ([deploy record](docs/testnet-run.md)) |
+
 ### Contract tests
 
 `cargo test`: **18 of 18 pass.** They cover: funds stay in the contract until final; only the sender can send and undo; undo returns the full amount and works once; undo fails once the window closes; finalize waits for the deadline and needs no signature; a zero window delivers at once; final-only recipients are paid at once, and only the account itself can turn that on; an unacknowledged risky payment comes back and an acknowledged one is delivered; a payment that can't be delivered comes back instead of getting stuck; bad input is refused; payments don't affect each other. All in [test.rs](contracts/mora/src/test.rs).
@@ -146,6 +155,7 @@ Optional settings: `VITE_MORA_CONTRACT_ID` and `VITE_RPC_URL` for the app; `MORA
 
 ```sh
 cargo test       # the 18 contract tests
+cargo clippy --all-targets -- -D warnings
 npm test         # cargo test, then type-check the app and the keeper
 ```
 

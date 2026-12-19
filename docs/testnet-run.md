@@ -24,3 +24,12 @@ The contract also refused the following on testnet, with its own error codes:
 - undoing a payment that does not exist (`NotFound`, #3)
 
 Measured fees: a send costs about 0.108 XLM, most of it storage rent for the payment record, and an undo about 0.0008 XLM.
+
+## Storage extended for judging
+
+On 19 December 2026, the contract instance and its code were extended by 1,000,000 ledgers (about 58 days), to ledger 7,333,334, so the contract stays live through judging even if nobody uses it.
+
+| What | Transaction |
+|---|---|
+| Contract code (wasm `1ea06804…47d2`) | [d8b89c1c…](https://stellar.expert/explorer/testnet/tx/d8b89c1c2eaa701f72c94541c30c061090f831259989c0cac888322e81907dd8) |
+| Contract instance | [a9b6d8ae…](https://stellar.expert/explorer/testnet/tx/a9b6d8ae9bbfa3097fa8f1ea1fa1e40fce8d00d399bc7dee7fcf8a5027e84888) |
