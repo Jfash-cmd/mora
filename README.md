@@ -7,6 +7,11 @@
 <p align="center"><b>An undo button for Stellar payments: a Soroban contract holds each payment for a short window, and only the sender can take it back.</b></p>
 
 <p align="center">
+  <a href="https://mora-undo.vercel.app"><b>Live demo: mora-undo.vercel.app</b></a>
+</p>
+
+<p align="center">
+  <a href="https://mora-undo.vercel.app"><img src="https://img.shields.io/badge/live_demo-mora--undo.vercel.app-000000?logo=vercel" alt="Live demo"></a>
   <img src="https://img.shields.io/badge/Stellar-testnet-000000?logo=stellar&logoColor=white" alt="Stellar testnet">
   <img src="https://img.shields.io/badge/Soroban-Rust_SDK_30-7d00ff" alt="Soroban">
   <a href="https://github.com/Jfash-cmd/mora/actions/workflows/ci.yml"><img src="https://github.com/Jfash-cmd/mora/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
@@ -33,7 +38,7 @@ A crypto payment is final the moment you press send. Paste the wrong address, or
 2. Fees are a fraction of a cent, so holding a payment for a few minutes costs about a tenth of an XLM.<br>
 3. The Stellar Asset Contract makes plain XLM usable inside a contract, so nobody needs a wrapped token.<br>
 4. Anyone can call `finalize`, so the money never depends on Mora's servers being up.<br>
-**Try it:** `npm install && npm run demo`, then open http://127.0.0.1:5173. Practice accounts are created for you.<br>
+**Try it:** open **[mora-undo.vercel.app](https://mora-undo.vercel.app)** and click **Create practice accounts**. No wallet or install needed. To run it yourself: `npm install && npm run demo`.<br>
 **Links:** [testnet run](docs/testnet-run.md) · [contract](contracts/mora/src/lib.rs) · [contract tests](contracts/mora/src/test.rs) · [keeper](keeper/src/keeper.ts) · [the pre-send checks](app/src/lib/checks.ts)
 
 ## What it does
@@ -56,7 +61,7 @@ A crypto payment is final the moment you press send. Paste the wrong address, or
 
 | Path | What you see | Sign in | Minutes |
 |---|---|---|---|
-| **A. Run the demo** | `npm install && npm run demo` starts the app and the keeper. Click **Create practice accounts** and you get Alice (you), Bob (someone new), Carol (a friend you've paid twice) and Corner Café (a shop that turned undo off), all funded with test XLM. Pay Bob and undo it, pay Carol, then paste the scam copy of Carol's address and watch it get caught. | None | 5 |
+| **A. Try the live demo** | Open [mora-undo.vercel.app](https://mora-undo.vercel.app). Click **Create practice accounts** and you get Alice (you), Bob (someone new), Carol (a friend you've paid twice) and Corner Café (a shop that turned undo off), all funded with test XLM. Pay Bob and undo it, pay Carol, then paste the scam copy of Carol's address and watch it get caught. On the live site no keeper runs, so when a window closes you finish the payment with **Complete the payment**; locally, `npm run demo` also starts the keeper. | None | 5 |
 | **B. Check it on chain** | [docs/testnet-run.md](docs/testnet-run.md) links every transaction on Stellar Expert: a send and undo, a send finalized by the recipient, an early confirm, and a payment to a final-only shop. | None | 3 |
 | **C. Read the contract** | [contracts/mora/src/lib.rs](contracts/mora/src/lib.rs), 267 lines, and its [18 tests](contracts/mora/src/test.rs). | None | 10 |
 
