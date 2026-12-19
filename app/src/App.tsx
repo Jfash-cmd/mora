@@ -175,7 +175,7 @@ function Demo({ accounts, contacts }: { accounts: DemoAccount[]; contacts: Conta
         <div className="toolbar">
           <Toggle
             label="Short timers for the demo"
-            hint="Undo windows of 1 and 3 minutes instead of 10 minutes and 24 hours"
+            hint="Undo windows of 1 and 3 minutes instead of 2 minutes and 24 hours"
             checked={settings.timing === "demo"}
             onChange={(on) => updateSettings({ ...settings, timing: on ? "demo" : "real" })}
           />

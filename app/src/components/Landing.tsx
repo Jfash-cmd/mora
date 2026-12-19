@@ -372,7 +372,7 @@ const TABS: { title: string; text: string; mock: ReactNode }[] = [
             </li>
           ))}
         </ul>
-        <div className="mock-foot">You can undo for 10 minutes</div>
+        <div className="mock-foot">You can undo for 2 minutes</div>
       </div>
     ),
   },
@@ -383,7 +383,7 @@ const TABS: { title: string; text: string; mock: ReactNode }[] = [
       <div className="mock">
         <div className="mock-head">
           <span>To Bob</span>
-          <i className="mock-pill amber">Undo for 9:42</i>
+          <i className="mock-pill amber">Undo for 1:42</i>
         </div>
         <div className="mock-big">−50 XLM</div>
         <div className="mock-bar"><i /></div>
@@ -407,7 +407,7 @@ const TABS: { title: string; text: string; mock: ReactNode }[] = [
         <div className="mock-big">+50 XLM</div>
         <div className="mock-field">
           <small>Status</small>
-          <b>Yours in 9:42</b>
+          <b>Yours in 1:42</b>
         </div>
         <span className="mock-btn">Yes, that's me</span>
         <div className="mock-foot">Alice will see that you confirmed</div>
@@ -699,7 +699,7 @@ const FAQS: { q: string; a: ReactNode }[] = [
     q: "How long do I get to undo?",
     a: (
       <p>
-        It depends on how sure Mora is about the person you're paying: 30 seconds for people you've paid before, 10 minutes
+        It depends on how sure Mora is about the person you're paying: 30 seconds for people you've paid before, 2 minutes
         for someone new, and 24 hours if something looks wrong. In the demo, the longer times are cut to 1 and 3 minutes
         so you don't have to wait.
       </p>

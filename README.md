@@ -14,7 +14,7 @@
   <a href="https://stellar.expert/explorer/testnet/contract/CCAKFXWQIG22SBVB54ARYWTWIIXSI2PECHH6CL2EWZKSZRTGIEXX6OWU"><img src="https://img.shields.io/badge/contract-live_on_testnet-16a06a" alt="Contract on testnet"></a>
 </p>
 
-A crypto payment is final the moment you press send. Paste the wrong address, or a scammer's copy of your friend's, and the money is gone: no bank, no support line, no chargeback. Mora puts a pause in between. Your payment waits in a smart contract for **30 seconds** if you've paid the person before, **10 minutes** if they're new, and **24 hours** if something looks wrong. Until then you can undo it and **every stroop comes back**. After that it lands on its own and is final, like any Stellar payment.
+A crypto payment is final the moment you press send. Paste the wrong address, or a scammer's copy of your friend's, and the money is gone: no bank, no support line, no chargeback. Mora puts a pause in between. Your payment waits in a smart contract for **30 seconds** if you've paid the person before, **2 minutes** if they're new, and **24 hours** if something looks wrong. Until then you can undo it and **every stroop comes back**. After that it lands on its own and is final, like any Stellar payment.
 
 ![Mora landing page: Sent money to the wrong person? Undo it before it lands.](docs/img/hero.png)
 
@@ -37,7 +37,7 @@ A crypto payment is final the moment you press send. Paste the wrong address, or
 ## What it does
 
 1. You type who you're paying and how much.
-2. Mora runs six checks on the address and picks an undo window: 30 seconds for someone you've paid before, 10 minutes for someone new, 24 hours if something looks wrong.
+2. Mora runs six checks on the address and picks an undo window: 30 seconds for someone you've paid before, 2 minutes for someone new, 24 hours if something looks wrong.
 3. If the address copies the first and last four characters of a contact's address, Mora shows both side by side and won't send until you tick that you've checked with them.
 4. The payment goes into the Mora contract. You see a countdown and an **Undo** button. The person you're paying sees it on its way, and can tap **Yes, that's me**.
 5. Press undo before the time runs out and the full amount comes back to you.
@@ -72,7 +72,7 @@ A crypto payment is final the moment you press send. Paste the wrong address, or
 **The tour, one payment from start to finish**
 
 1. **The app checks the address.** [`runChecks()`](app/src/lib/checks.ts#L48) reads the recipient's account from Stellar RPC with [`loadAccounts()`](app/src/lib/stellar.ts#L39): does it exist, can it hold the token, has it set the exchange "memo required" flag (SEP-29). It compares the address with your contacts and past recipients using [`findLookalike()`](app/src/lib/checks.ts#L140), and the amount with what you've sent them before. Any failed check makes it a risky payment, any warning a new one ([checks.ts#L122](app/src/lib/checks.ts#L122)).
-2. **The risk level picks the window.** [SendFlow.tsx#L75](app/src/components/SendFlow.tsx#L75) maps the level to 30 s, 10 min or 24 h (`WINDOWS` in [config.ts](app/src/config.ts)), or to 0 if the recipient is final-only.
+2. **The risk level picks the window.** [SendFlow.tsx#L75](app/src/components/SendFlow.tsx#L75) maps the level to 30 s, 2 min or 24 h (`WINDOWS` in [config.ts](app/src/config.ts)), or to 0 if the recipient is final-only.
 3. **The contract takes the money.** [`send()`](contracts/mora/src/lib.rs#L49) checks the sender signed, moves the tokens from the sender into the contract, and records the payment with its deadline. A zero window, or a final-only recipient, pays the recipient directly instead.
 4. **The sender can undo.** [`undo()`](contracts/mora/src/lib.rs#L109) needs the sender's signature and an open window, and sends the full amount back. It works once: afterwards the payment is no longer pending.
 5. **The recipient can say "that's me".** [`acknowledge()`](contracts/mora/src/lib.rs#L141) records it. With "Risky payments need a yes" turned on, a risky payment nobody acknowledged comes back instead of being delivered.
@@ -183,7 +183,7 @@ Then start the demo against your copy with `VITE_MORA_CONTRACT_ID=<id>` and `MOR
 - The demo creates practice accounts in your browser and keeps their testnet keys in local storage. Never put a real key there.
 - "Connect my wallet" uses Freighter on testnet. It is built, but it was not tested end to end for this submission; the demo accounts were.
 - Lookalike detection compares against your own contacts and past recipients only. An address you've never seen can't be compared with anything.
-- The windows Mora uses for real are 30 seconds, 10 minutes and 24 hours. The demo shortens the last two to 1 and 3 minutes, with a switch to turn that off.
+- The windows Mora uses for real are 30 seconds, 2 minutes and 24 hours. The demo shortens the last two to 1 and 3 minutes, with a switch to turn that off.
 - The keeper is a convenience, not a trusted party: it has no special rights, and payments can be completed without it.
 - An undo window protects against mistakes you notice in time. Once a payment is final, it is final.
 

@@ -30,7 +30,7 @@ export type RiskLevel = "trusted" | "check" | "caution";
 /** Undo windows in seconds for each risk level. */
 export const WINDOWS: Record<"real" | "demo", Record<RiskLevel, number>> = {
   // What Mora would use for real money.
-  real: { trusted: 30, check: 10 * 60, caution: 24 * 60 * 60 },
+  real: { trusted: 30, check: 2 * 60, caution: 24 * 60 * 60 },
   // Shorter windows so a demo can show every level finishing on screen.
   demo: { trusted: 30, check: 60, caution: 3 * 60 },
 };
