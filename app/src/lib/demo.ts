@@ -16,17 +16,18 @@ export const CAROL_IMPOSTOR = "GB4E4L4A75G2U5HNACW3XNYWLZGSRBDEIUFPDIJ33WAGB5UF2
 export type Progress = (step: string) => void;
 
 /**
- * Create the demo cast on testnet: Alice (sender), Bob (a new contact), Corner
- * Café (a merchant in final-only mode), and Carol (a contact Alice has paid
- * twice, so she is trusted). Everything is real testnet state.
+ * Create the demo cast on testnet: Alice (sender), Bob (a new contact), Orbit
+ * Exchange (an exchange deposit account in final-only mode), and Carol (a
+ * contact Alice has paid twice, so she is trusted). Everything is real
+ * testnet state.
  */
 export async function setupDemo(progress: Progress): Promise<DemoAccount[]> {
   const make = (name: string, role: DemoAccount["role"]): DemoAccount => {
     const kp = Keypair.random();
     return { name, role, secret: kp.secret(), address: kp.publicKey() };
   };
-  const accounts = [make("Alice", "sender"), make("Bob", "recipient"), make("Corner Café", "merchant")];
-  const [alice, , cafe] = accounts;
+  const accounts = [make("Alice", "sender"), make("Bob", "recipient"), make("Orbit Exchange", "exchange")];
+  const [alice, , exchange] = accounts;
 
   progress("Creating testnet accounts with Friendbot…");
   const fundIfMissing = async (address: string) => {
@@ -34,8 +35,8 @@ export async function setupDemo(progress: Progress): Promise<DemoAccount[]> {
   };
   await Promise.all([...accounts.map((a) => fundWithFriendbot(a.address)), fundIfMissing(CAROL), fundIfMissing(CAROL_IMPOSTOR)]);
 
-  progress("Turning on final-only mode for Corner Café…");
-  await setFinalOnly(demoSigner(cafe.secret), true);
+  progress("Turning off undo for deposits to Orbit Exchange…");
+  await setFinalOnly(demoSigner(exchange.secret), true);
 
   progress("Giving Alice a payment history with Carol…");
   const aliceSigner = demoSigner(alice.secret);
@@ -46,7 +47,7 @@ export async function setupDemo(progress: Progress): Promise<DemoAccount[]> {
   const contacts: Contact[] = [
     { name: "Bob", address: accounts[1].address },
     { name: "Carol", address: CAROL },
-    { name: "Corner Café", address: cafe.address },
+    { name: "Orbit Exchange", address: exchange.address },
   ];
   store.saveAccounts(accounts);
   store.saveContacts(contacts);

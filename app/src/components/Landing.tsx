@@ -196,7 +196,7 @@ const MARQUEE = [
   "Six checks before you send",
   "Scam address warnings",
   "Recipient confirms it's them",
-  "Final payments for shops",
+  "Final deposits for exchanges",
   "No admin keys",
   "Open source",
   "Runs on Stellar",
@@ -440,24 +440,24 @@ const TABS: { title: string; text: string; mock: ReactNode }[] = [
     ),
   },
   {
-    title: "Shops",
-    text: "An undo button shouldn't let someone pay for coffee and take it back. Shops turn undo off, and buyers see that before they pay.",
+    title: "Exchanges",
+    text: "An undo button shouldn't let someone deposit, trade, then pull the deposit back. Exchanges and OTC desks turn undo off, and senders see that before they pay.",
     mock: (
       <div className="mock">
         <div className="mock-head">
-          <span>Corner Café</span>
-          <i className="mock-pill green">Final payments</i>
+          <span>Orbit Exchange</span>
+          <i className="mock-pill green">Final deposits</i>
         </div>
         <div className="mock-row">
           <span className="mock-switch on" />
           <div>
             <b>Turn off undo for payments to me</b>
-            <small>Buyers can't take payments back</small>
+            <small>Deposits are final the moment they land</small>
           </div>
         </div>
         <div className="mock-total">
-          <span>Coffee, paid by Alice</span>
-          <b>4.50 XLM</b>
+          <span>Deposit from Alice</span>
+          <b>250 XLM</b>
         </div>
         <div className="mock-foot">Arrived instantly</div>
       </div>
@@ -692,8 +692,8 @@ const FAQS: { q: string; a: ReactNode }[] = [
     a: <p>No. Only the sender can undo, only once, and only before the time runs out.</p>,
   },
   {
-    q: "Can someone pay a shop and then take the money back?",
-    a: <p>Not if the shop turns undo off. Payments to that shop arrive instantly, and the buyer is told so before paying.</p>,
+    q: "Can someone deposit to an exchange, trade, and then undo the deposit?",
+    a: <p>No. Exchanges, OTC desks and protocols can turn undo off for their own address. Deposits to them are final the moment they arrive, and the sender is told so before paying.</p>,
   },
   {
     q: "How long do I get to undo?",

@@ -188,7 +188,7 @@ fn final_only_recipient_gets_paid_with_no_window() {
 
     let id = s.send(100, 24 * 60 * MINUTE, ExpiryRule::ReturnUnlessAcknowledged);
     assert_eq!(s.balances(), (900, 100, 0));
-    assert!(s.mora.is_final(&id), "a buyer can never undo a payment to a final-only merchant");
+    assert!(s.mora.is_final(&id), "a sender can never undo a deposit to a final-only exchange");
     assert_eq!(s.mora.try_undo(&id), Err(Ok(ce(Error::NotPending))));
 
     s.mora.set_final_only(&s.bob, &false);

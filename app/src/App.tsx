@@ -95,7 +95,7 @@ function Setup({ onReady }: { onReady: (accounts: DemoAccount[]) => void }) {
         <div><strong>Alice</strong>You, the sender</div>
         <div><strong>Bob</strong>Someone new to you</div>
         <div><strong>Carol</strong>A friend you've paid twice</div>
-        <div><strong>Corner Café</strong>A shop that turned undo off</div>
+        <div><strong>Orbit Exchange</strong>An exchange that turned undo off for deposits</div>
       </div>
       <button
         className="lp-btn dark"
@@ -360,7 +360,7 @@ function FinalOnlySetting({ signer, name }: { signer: Signer; name: string }) {
     <div className="final-only">
       <Toggle
         label="Turn off undo for payments to me"
-        hint="For shops: people who pay this account can't take the money back"
+        hint="For exchanges, OTC desks and protocols: payments to this account can't be taken back"
         checked={enabled === true}
         disabled={busy || enabled === null}
         onChange={async (on) => {

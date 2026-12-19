@@ -16,7 +16,7 @@ The Mora contract is deployed on Stellar testnet (Protocol 30):
 | 2 | Send 3 XLM with a 24 hour window | [ca5014d1…](https://stellar.expert/explorer/testnet/tx/ca5014d10086ad8ad1523a62c84ad4c54be48462bc3f709410b1bef47e5a7338) | Held by the contract |
 | 2 | Sender taps "Looks right" (`confirm`) | [b5183afc…](https://stellar.expert/explorer/testnet/tx/b5183afcdc40757c8885108db72c6f010b387f79034eaeb8105fdd7a9ad3a289) | **Final** early |
 | – | Recipient turns on final-only mode | [67227663…](https://stellar.expert/explorer/testnet/tx/6722766383b8e4b64796909262cb3b2fc21561c8f4df662e233b5efe976455ae) | Recipient is now final-only |
-| 3 | Send 2 XLM asking for a 24 hour window | [d3a66154…](https://stellar.expert/explorer/testnet/tx/d3a6615466bb9e5e679f05dcc2a782370135999459275554a11b06cdd9488286) | **Final** at once: a buyer cannot undo a payment to a merchant |
+| 3 | Send 2 XLM asking for a 24 hour window | [d3a66154…](https://stellar.expert/explorer/testnet/tx/d3a6615466bb9e5e679f05dcc2a782370135999459275554a11b06cdd9488286) | **Final** at once: a sender cannot undo a deposit to a final-only account, such as an exchange |
 
 The contract also refused the following on testnet, with its own error codes:
 - undoing a payment twice (`NotPending`, #4)

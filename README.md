@@ -27,7 +27,7 @@ A crypto payment is final the moment you press send. Paste the wrong address, or
 ### For judges: one screen
 
 **The contract:** one Soroban contract, [267 lines of Rust](contracts/mora/src/lib.rs), with no owner, no admin key and no upgrade function. Money can only go back to the sender or on to the person paid. Live on testnet at [`CCAKFX…6OWU`](https://stellar.expert/explorer/testnet/contract/CCAKFXWQIG22SBVB54ARYWTWIIXSI2PECHH6CL2EWZKSZRTGIEXX6OWU).<br>
-**Every path proven on testnet:** sent and undone, sent and finalized by someone with no special rights, confirmed early, and paid to a shop that turned undo off. Each has its transactions linked in [docs/testnet-run.md](docs/testnet-run.md).<br>
+**Every path proven on testnet:** sent and undone, sent and finalized by someone with no special rights, confirmed early, and deposited to an account that turned undo off, the way an exchange would. Each has its transactions linked in [docs/testnet-run.md](docs/testnet-run.md).<br>
 **Refused on testnet, too:** undoing twice (`NotPending`), finalizing early (`WindowOpen`), undoing a payment that doesn't exist (`NotFound`).<br>
 **What runs on testnet is this code:** `stellar contract build` on this repo gives wasm hash `1ea06804…47d2`, the same hash as the deployed contract.<br>
 **18 of 18 contract tests pass** (`cargo test`), clippy reports nothing, and CI runs both on every push. The tests go from "only the sender can undo" to "a payment that can't be delivered comes back instead of getting stuck".<br>
@@ -49,11 +49,11 @@ A crypto payment is final the moment you press send. Paste the wrong address, or
 4. The payment goes into the Mora contract. You see a countdown and an **Undo** button. The person you're paying sees it on its way, and can tap **Yes, that's me**.
 5. Press undo before the time runs out and the full amount comes back to you.
 6. When the time runs out, the payment goes to the person you paid. A small helper program, the keeper, completes it within seconds, but anyone can.
-7. Shops can turn undo off for payments to them, so nobody can pay for a coffee and take the money back. Buyers see that before they pay.
+7. Exchanges, OTC desks and protocols can turn undo off for their own address. Deposits to them are final at once, so nobody can deposit, trade or withdraw against the balance, then pull the deposit back. Senders see that before they pay.
 
 **Why it matters.** Sending to the wrong address is one of the most common ways people lose crypto, and address poisoning makes it easy: a scammer creates an address that starts and ends like one you've used, so it passes the quick glance most people give a 56 character string. On every chain the payment is final at once. Mora gives people what card payments and bank transfers have always had: a moment to notice.
 
-**Who it is for.** Wallets and payment apps on Stellar that want a safer send button: the contract is the reusable part, and any app can call it. People paying someone for the first time. Shops, who get payments that are final at once and can't be clawed back.
+**Who it is for.** Wallets and payment apps on Stellar that want a safer send button: the contract is the reusable part, and any app can call it. People paying someone for the first time. Exchanges and protocols, whose deposit addresses stay final at once, so an undo button can't be used to double-spend against them.
 
 **What is missing for real use.** A security audit of the contract. Mainnet deployment. Tested support for real wallets beyond the demo accounts. Lookalike detection that knows more than your own contacts and past payments. These are listed under [Scope of this build](#scope-of-this-build).
 
@@ -61,8 +61,8 @@ A crypto payment is final the moment you press send. Paste the wrong address, or
 
 | Path | What you see | Sign in | Minutes |
 |---|---|---|---|
-| **A. Try the live demo** | Open [mora-undo.vercel.app](https://mora-undo.vercel.app). Click **Create practice accounts** and you get Alice (you), Bob (someone new), Carol (a friend you've paid twice) and Corner Café (a shop that turned undo off), all funded with test XLM. Pay Bob and undo it, pay Carol, then paste the scam copy of Carol's address and watch it get caught. On the live site no keeper runs, so when a window closes you finish the payment with **Complete the payment**; locally, `npm run demo` also starts the keeper. | None | 5 |
-| **B. Check it on chain** | [docs/testnet-run.md](docs/testnet-run.md) links every transaction on Stellar Expert: a send and undo, a send finalized by the recipient, an early confirm, and a payment to a final-only shop. | None | 3 |
+| **A. Try the live demo** | Open [mora-undo.vercel.app](https://mora-undo.vercel.app). Click **Create practice accounts** and you get Alice (you), Bob (someone new), Carol (a friend you've paid twice) and Orbit Exchange (an exchange that turned undo off for deposits), all funded with test XLM. Pay Bob and undo it, pay Carol, then paste the scam copy of Carol's address and watch it get caught. On the live site no keeper runs, so when a window closes you finish the payment with **Complete the payment**; locally, `npm run demo` also starts the keeper. | None | 5 |
+| **B. Check it on chain** | [docs/testnet-run.md](docs/testnet-run.md) links every transaction on Stellar Expert: a send and undo, a send finalized by the recipient, an early confirm, and a deposit to a final-only account. | None | 3 |
 | **C. Read the contract** | [contracts/mora/src/lib.rs](contracts/mora/src/lib.rs), 267 lines, and its [18 tests](contracts/mora/src/test.rs). | None | 10 |
 
 <p align="center">
@@ -85,7 +85,7 @@ A crypto payment is final the moment you press send. Paste the wrong address, or
 5. **The recipient can say "that's me".** [`acknowledge()`](contracts/mora/src/lib.rs#L141) records it. With "Risky payments need a yes" turned on, a risky payment nobody acknowledged comes back instead of being delivered.
 6. **The sender can skip the wait.** [`confirm()`](contracts/mora/src/lib.rs#L126) makes the payment final at once.
 7. **When time is up, anyone completes it.** [`finalize()`](contracts/mora/src/lib.rs#L161) needs no signature. It pays the recipient, or returns the money if the recipient can't receive it, so funds can never get stuck. The [keeper](keeper/src/keeper.ts#L64) watches for pending payments and calls it 2 seconds after each deadline; if the keeper is down, the app offers a **Complete the payment** button.
-8. **Shops opt out.** [`set_final_only()`](contracts/mora/src/lib.rs#L198) needs the shop's own signature. From then on every payment to it is delivered at once.
+8. **Exchanges opt out.** [`set_final_only()`](contracts/mora/src/lib.rs#L198) needs the account's own signature, so only an exchange can turn undo off for its own deposit address. From then on every payment to it is delivered at once.
 9. **The app reads it all back.** [`readRecentPayments()`](app/src/lib/mora.ts#L151) reads payment records straight from contract storage through Stellar RPC, and [`useLedger()`](app/src/hooks.ts#L18) refreshes them every 3 seconds. Every change also emits a contract event (`Sent`, `Undone`, `Finalized`, `Returned`, `Acknowledged`, `FinalOnlySet`, in [events.rs](contracts/mora/src/events.rs)).
 
 ## Measured, not guessed
@@ -99,7 +99,7 @@ Run on 19 December 2026 against the deployed contract ([docs/testnet-run.md](doc
 | **10 XLM sent, 10 XLM back** | A payment with a 10 minute window, undone by the sender. The full amount came back. | [send](https://stellar.expert/explorer/testnet/tx/b5bd2d484596ad20bdff6250c355e248540a5a7bce059894731677bfc56858e9), [undo](https://stellar.expert/explorer/testnet/tx/c5b0e7725841f8257b0429f987804372ec81caf44b4c941fee5800dca8a5bce9) |
 | **Finalized by the recipient** | A 5 XLM payment with a 20 second window, completed after the deadline by an account with no special rights. | [send](https://stellar.expert/explorer/testnet/tx/9615dff38990ee703c9a8da20481138b1bf97154d71d427f5cfde8af4421b667), [finalize](https://stellar.expert/explorer/testnet/tx/cb9ad617ad9066bf2f2b3d535ddd0ad16a00de25535cc41535ea633950451849) |
 | **Final early** | A 3 XLM payment with a 24 hour window, made final at once by the sender's confirm. | [send](https://stellar.expert/explorer/testnet/tx/ca5014d10086ad8ad1523a62c84ad4c54be48462bc3f709410b1bef47e5a7338), [confirm](https://stellar.expert/explorer/testnet/tx/b5183afcdc40757c8885108db72c6f010b387f79034eaeb8105fdd7a9ad3a289) |
-| **No undo for shops** | The recipient turned on final-only. A 2 XLM payment that asked for a 24 hour window was final at once. | [final-only on](https://stellar.expert/explorer/testnet/tx/6722766383b8e4b64796909262cb3b2fc21561c8f4df662e233b5efe976455ae), [payment](https://stellar.expert/explorer/testnet/tx/d3a6615466bb9e5e679f05dcc2a782370135999459275554a11b06cdd9488286) |
+| **No undo for exchange deposits** | The recipient turned on final-only, as an exchange would. A 2 XLM payment that asked for a 24 hour window was final at once. | [final-only on](https://stellar.expert/explorer/testnet/tx/6722766383b8e4b64796909262cb3b2fc21561c8f4df662e233b5efe976455ae), [payment](https://stellar.expert/explorer/testnet/tx/d3a6615466bb9e5e679f05dcc2a782370135999459275554a11b06cdd9488286) |
 | **3 of 3 bad calls refused** | Undo twice: `NotPending` (#4). Finalize before the deadline: `WindowOpen` (#6). Undo a payment that doesn't exist: `NotFound` (#3). | [docs/testnet-run.md](docs/testnet-run.md) |
 | **0.108 XLM a send, 0.0008 XLM an undo** | Network fees. Most of a send is rent for the payment record, which is kept for 7 days of ledgers so any payment can still be settled. | [docs/testnet-run.md](docs/testnet-run.md), [lib.rs#L27](contracts/mora/src/lib.rs#L27) |
 
@@ -118,7 +118,7 @@ Run on 19 December 2026 against the deployed contract ([docs/testnet-run.md](doc
 
 1. **Fast, cheap ledgers make short windows real.** Ledgers close in about 5 seconds, so a 30 second window is six ledgers, and holding a payment costs about 0.1 XLM. On a slow or expensive chain, an undo window would be too long to be useful or cost more than the payment.
 2. **Native XLM works inside the contract.** The Stellar Asset Contract (`CDLZFC…CYSC`) is XLM as a Soroban token, so Mora holds real XLM, not a wrapped copy.
-3. **Authorization is built in.** `require_auth()` makes "only the sender can undo" and "only the shop can turn undo off" one line each, and Soroban checks the signatures.
+3. **Authorization is built in.** `require_auth()` makes "only the sender can undo" and "only the exchange can turn undo off for its own address" one line each, and Soroban checks the signatures.
 4. **Nobody has to be trusted to finish a payment.** `finalize` needs no signature, so the keeper is a convenience: if it's down, the sender, the recipient or anyone else can complete the payment.
 
 ## Stellar evidence

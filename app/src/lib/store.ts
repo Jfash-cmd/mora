@@ -5,7 +5,7 @@ import type { Contact } from "./checks";
 
 export interface DemoAccount {
   name: string;
-  role: "sender" | "recipient" | "merchant";
+  role: "sender" | "recipient" | "exchange";
   /** Testnet-only secret key, created in this browser. Never use it for real funds. */
   secret: string;
   address: string;
@@ -44,11 +44,15 @@ function write(key: string, value: unknown): void {
   localStorage.setItem(key, JSON.stringify(value));
 }
 
+/** Older demos called the final-only account "Corner Café"; it is now an exchange. */
+const renamed = <T extends { name: string }>(list: T[]): T[] =>
+  list.map((x) => (x.name === "Corner Café" ? { ...x, name: "Orbit Exchange" } : x));
+
 export const store = {
-  accounts: () => read<DemoAccount[]>(KEYS.accounts, []),
+  accounts: () => renamed(read<DemoAccount[]>(KEYS.accounts, [])),
   saveAccounts: (accounts: DemoAccount[]) => write(KEYS.accounts, accounts),
 
-  contacts: () => read<Contact[]>(KEYS.contacts, []),
+  contacts: () => renamed(read<Contact[]>(KEYS.contacts, [])),
   saveContacts: (contacts: Contact[]) => write(KEYS.contacts, contacts),
 
   settings: () => read<Settings>(KEYS.settings, { timing: "demo", returnUnconfirmed: false }),
