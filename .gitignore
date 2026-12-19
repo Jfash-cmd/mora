@@ -1,0 +1,18 @@
+# Rust's output directory
+target
+
+# Local settings
+.soroban
+.stellar
+
+# Node
+node_modules
+dist
+packages/mora-client/dist
+
+# Keeper's local testnet key (never commit secrets)
+keeper/.keeper-key
+
+# Local environment
+.env
+.env.local

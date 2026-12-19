@@ -1,0 +1,16 @@
+{
+  "name": "mora",
+  "private": true,
+  "description": "Mora: Stellar payments with an undo window",
+  "type": "module",
+  "workspaces": ["packages/mora-client", "app", "keeper"],
+  "scripts": {
+    "postinstall": "npm run build -w mora-client",
+    "demo": "concurrently -k -n app,keeper -c magenta,cyan \"npm run dev -w app\" \"npm run start -w keeper\"",
+    "test": "cargo test && npm run typecheck -w app && npm run typecheck -w keeper"
+  },
+  "devDependencies": {
+    "concurrently": "^10.1.0"
+  },
+  "engines": { "node": ">=22.12" }
+}
