@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { POLL_MS, WINDOWS, type RiskLevel } from "./config";
 import { readRecentPayments, type PaymentView } from "./lib/mora";
-import { loadAccount } from "./lib/stellar";
+import { loadAccounts } from "./lib/stellar";
 import { store, type PaymentMeta } from "./lib/store";
 
 /** The current time in seconds, updated several times a second. */
@@ -27,7 +27,7 @@ export function useLedger(addresses: string[]) {
     busy.current = true;
     try {
       const list = key ? key.split(",") : [];
-      const [recent, accounts] = await Promise.all([readRecentPayments(), Promise.all(list.map(loadAccount))]);
+      const [recent, accounts] = await Promise.all([readRecentPayments(), loadAccounts(list)]);
       setPayments(recent);
       setBalances(Object.fromEntries(list.map((a, i) => [a, accounts[i].nativeBalance])));
       setError(null);

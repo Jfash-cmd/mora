@@ -1,9 +1,14 @@
 {
   "name": "mora",
+  "license": "MIT",
   "private": true,
   "description": "Mora: Stellar payments with an undo window",
   "type": "module",
-  "workspaces": ["packages/mora-client", "app", "keeper"],
+  "workspaces": [
+    "packages/mora-client",
+    "app",
+    "keeper"
+  ],
   "scripts": {
     "postinstall": "npm run build -w mora-client",
     "demo": "concurrently -k -n app,keeper -c magenta,cyan \"npm run dev -w app\" \"npm run start -w keeper\"",
@@ -12,5 +17,7 @@
   "devDependencies": {
     "concurrently": "^10.1.0"
   },
-  "engines": { "node": ">=22.12" }
+  "engines": {
+    "node": ">=22.12"
+  }
 }

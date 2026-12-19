@@ -4,10 +4,12 @@ import { networks } from "mora-client";
 export const NETWORK = {
   passphrase: networks.testnet.networkPassphrase,
   rpcUrl: import.meta.env.VITE_RPC_URL ?? "https://soroban-testnet.stellar.org",
-  horizonUrl: import.meta.env.VITE_HORIZON_URL ?? "https://horizon-testnet.stellar.org",
   friendbotUrl: "https://friendbot.stellar.org",
   explorer: "https://stellar.expert/explorer/testnet",
 };
+
+/** Where Mora's source code lives. */
+export const REPO_URL = "https://github.com/Jfash-cmd/mora";
 
 /** The deployed Mora contract (see docs/testnet-run.md). */
 export const MORA_CONTRACT_ID: string =

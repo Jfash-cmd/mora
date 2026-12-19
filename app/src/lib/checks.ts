@@ -62,59 +62,59 @@ export async function runChecks(input: CheckInput): Promise<CheckReport> {
 
   // 1. The account exists.
   if (isContract) {
-    checks.push({ id: "exists", label: "Account exists", state: "pass", detail: "Smart contract account" });
+    checks.push({ id: "exists", label: "The account exists", state: "pass", detail: "It's a smart contract account" });
   } else if (account?.exists) {
-    checks.push({ id: "exists", label: "Account exists", state: "pass", detail: "Active on Stellar" });
+    checks.push({ id: "exists", label: "The account exists", state: "pass", detail: "It's active on Stellar" });
   } else {
     checks.push({
       id: "exists",
-      label: "Account exists",
+      label: "The account exists",
       state: "fail",
-      detail: "No account at this address. The payment could not be delivered and would come back to you.",
+      detail: "There's no account here yet. The money couldn't be delivered and would come back to you.",
     });
   }
 
   // 2. It can hold the token (a trustline, for anything but XLM).
   if (TOKEN.native || isContract) {
-    checks.push({ id: "trustline", label: `Can receive ${TOKEN.code}`, state: account?.exists === false ? "fail" : "pass", detail: account?.exists === false ? "Needs an account first" : `${TOKEN.code} needs no trustline` });
+    checks.push({ id: "trustline", label: `It can accept ${TOKEN.code}`, state: account?.exists === false ? "fail" : "pass", detail: account?.exists === false ? "Not until the account exists" : `Every account can accept ${TOKEN.code}` });
   } else {
     const ok = account?.trustlines.has(TOKEN.asset) ?? false;
-    checks.push({ id: "trustline", label: `Can receive ${TOKEN.code}`, state: ok ? "pass" : "fail", detail: ok ? "Has a trustline" : `No ${TOKEN.code} trustline: the payment would bounce` });
+    checks.push({ id: "trustline", label: `It can accept ${TOKEN.code}`, state: ok ? "pass" : "fail", detail: ok ? `It's set up to receive ${TOKEN.code}` : `It isn't set up to receive ${TOKEN.code}, so the payment would bounce` });
   }
 
   // 3. No memo required (exchanges set the SEP-29 flag).
   checks.push(
     account?.memoRequired
-      ? { id: "memo", label: "No memo required", state: "fail", detail: "This address asks for a memo, usually an exchange. Without one they may not credit you." }
-      : { id: "memo", label: "No memo required", state: "pass", detail: "Not an exchange deposit address" },
+      ? { id: "memo", label: "No extra note needed", state: "fail", detail: "This looks like an exchange account. It needs a note (a memo) or they may not credit you." }
+      : { id: "memo", label: "No extra note needed", state: "pass", detail: "Not an exchange account that needs a memo" },
   );
 
   // 4. You have paid this address before.
   if (delivered.length >= TRUST_AFTER_PAYMENTS || (delivered.length > 0 && acknowledged)) {
-    checks.push({ id: "history", label: "Paid before", state: "pass", detail: `${delivered.length} payments, last on ${formatDate(delivered[0].settledAt)}` });
+    checks.push({ id: "history", label: "You've paid them before", state: "pass", detail: `${delivered.length} times, most recently on ${formatDate(delivered[0].settledAt)}` });
   } else if (acknowledged) {
-    checks.push({ id: "history", label: "Paid before", state: "pass", detail: "The recipient confirmed an earlier payment" });
+    checks.push({ id: "history", label: "You've paid them before", state: "pass", detail: "They confirmed it was them last time" });
   } else if (delivered.length > 0) {
-    checks.push({ id: "history", label: "Paid before", state: "warn", detail: `Only once, on ${formatDate(delivered[0].settledAt)}` });
+    checks.push({ id: "history", label: "You've paid them before", state: "warn", detail: `Only once, on ${formatDate(delivered[0].settledAt)}` });
   } else {
-    checks.push({ id: "history", label: "Paid before", state: "warn", detail: "First payment to this address" });
+    checks.push({ id: "history", label: "You've paid them before", state: "warn", detail: "Never. This is your first payment to them." });
   }
 
   // 5. Not a lookalike of someone you trust.
   checks.push(
     lookalike
-      ? { id: "lookalike", label: "Not a lookalike", state: "fail", detail: `Starts and ends like ${lookalike.contact.name}'s address, but the middle is different.` }
-      : { id: "lookalike", label: "Not a lookalike", state: "pass", detail: "No near match among your contacts" },
+      ? { id: "lookalike", label: "Not a copy of a contact", state: "fail", detail: `It starts and ends like ${lookalike.contact.name}'s address, but the middle is different. Scammers do this.` }
+      : { id: "lookalike", label: "Not a copy of a contact", state: "pass", detail: "It doesn't imitate anyone you know" },
   );
 
   // 6. The amount is normal for this recipient.
   const largest = delivered.reduce((max, p) => (p.amount > max ? p.amount : max), 0n);
   if (largest > 0n && amount > largest * BigInt(UNUSUAL_AMOUNT_FACTOR)) {
-    checks.push({ id: "amount", label: "Usual amount", state: "warn", detail: `${Number(amount / largest)}× your largest payment to them (${formatAmount(largest)} ${TOKEN.code})` });
+    checks.push({ id: "amount", label: "A normal amount", state: "warn", detail: `${Number(amount / largest)}× more than you've ever sent them (before: ${formatAmount(largest)} ${TOKEN.code})` });
   } else if (largest > 0n) {
-    checks.push({ id: "amount", label: "Usual amount", state: "pass", detail: `In line with earlier payments` });
+    checks.push({ id: "amount", label: "A normal amount", state: "pass", detail: "Similar to what you usually send them" });
   } else {
-    checks.push({ id: "amount", label: "Usual amount", state: "info", detail: "No earlier payments to compare" });
+    checks.push({ id: "amount", label: "A normal amount", state: "info", detail: "Nothing earlier to compare with" });
   }
 
   const failed = checks.filter((c) => c.state === "fail");

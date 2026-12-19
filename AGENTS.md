@@ -18,7 +18,7 @@ npm install      # also builds packages/mora-client
 npm run demo     # app on http://127.0.0.1:5173 plus the keeper
 ```
 
-No environment variables are needed. Optional: `VITE_MORA_CONTRACT_ID`, `VITE_RPC_URL`, `VITE_HORIZON_URL` (app); `MORA_CONTRACT_ID`, `RPC_URL`, `KEEPER_SECRET` (keeper). Without `KEEPER_SECRET`, the keeper creates a testnet key, funds it with Friendbot, and keeps it in `keeper/.keeper-key` (git-ignored).
+No environment variables are needed. Optional: `VITE_MORA_CONTRACT_ID`, `VITE_RPC_URL` (app); `MORA_CONTRACT_ID`, `RPC_URL`, `KEEPER_SECRET` (keeper). Without `KEEPER_SECRET`, the keeper creates a testnet key, funds it with Friendbot, and keeps it in `keeper/.keeper-key` (git-ignored).
 
 ## Contract: build, test, deploy
 

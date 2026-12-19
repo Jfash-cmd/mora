@@ -59,9 +59,9 @@ export function explainError(error: unknown): string {
     InvalidAmount: "Enter an amount greater than zero.",
     WindowTooLong: "The undo window can be 24 hours at most.",
     NotFound: "That payment does not exist.",
-    NotPending: "This payment is already settled.",
-    WindowClosed: "Too late to undo: the window has closed.",
-    WindowOpen: "The undo window is still open.",
+    NotPending: "This payment is already complete.",
+    WindowClosed: "Too late to undo: the time ran out.",
+    WindowOpen: "The undo time has not run out yet.",
     SelfPayment: "You cannot send to yourself.",
   };
   if (name && friendly[name]) return friendly[name];

@@ -1,9 +1,9 @@
-import { rpc, StrKey } from "mora-client";
-import { NETWORK } from "../config";
+import { Asset, Keypair, rpc, StrKey, xdr } from "mora-client";
+import { NETWORK, TOKEN } from "../config";
 
 export const server = new rpc.Server(NETWORK.rpcUrl);
 
-/** What Horizon tells us about an account that the checks need. */
+/** What we know about an account that the checks need. */
 export interface AccountInfo {
   exists: boolean;
   nativeBalance: bigint;
@@ -27,21 +27,47 @@ export function isValidAddress(address: string): boolean {
   return isAccountAddress(address) || isContractAddress(address);
 }
 
-/** Read an account from Horizon. A missing account is not an error. */
+/** Read one account. A missing account is not an error. */
 export async function loadAccount(address: string): Promise<AccountInfo> {
-  const response = await fetch(`${NETWORK.horizonUrl}/accounts/${address}`);
-  if (response.status === 404) return MISSING;
-  if (!response.ok) throw new Error(`Horizon returned ${response.status} for ${address}`);
-  const account: HorizonAccount = await response.json();
+  return (await loadAccounts([address]))[0];
+}
 
-  let nativeBalance = 0n;
-  const trustlines = new Set<string>();
-  for (const b of account.balances) {
-    if (b.asset_type === "native") nativeBalance = toStroops(b.balance);
-    else if (b.asset_code && b.asset_issuer) trustlines.add(`${b.asset_code}:${b.asset_issuer}`);
-  }
-  const memoFlag = account.data?.["config.memo_required"];
-  return { exists: true, nativeBalance, trustlines, memoRequired: memoFlag !== undefined && atob(memoFlag) === "1" };
+/**
+ * Read several accounts in one request to Stellar RPC: the account entry (balance), the SEP-29
+ * memo flag, and the token's trustline when the token isn't XLM. Missing accounts are not errors.
+ */
+export async function loadAccounts(addresses: string[]): Promise<AccountInfo[]> {
+  const asks = addresses.map((address) => {
+    const accountId = Keypair.fromPublicKey(address).xdrPublicKey();
+    const account = xdr.LedgerKey.account(new xdr.LedgerKeyAccount({ accountId }));
+    const memo = xdr.LedgerKey.data(new xdr.LedgerKeyData({ accountId, dataName: "config.memo_required" }));
+    const trustline = TOKEN.native
+      ? null
+      : xdr.LedgerKey.trustline(
+          new xdr.LedgerKeyTrustLine({ accountId, asset: new Asset(...(TOKEN.asset.split(":") as [string, string])).toTrustLineXDRObject() }),
+        );
+    return { account, memo, trustline };
+  });
+  const keys = asks.flatMap((k) => [k.account, k.memo, ...(k.trustline ? [k.trustline] : [])]);
+  if (keys.length === 0) return [];
+
+  const found = new Map<string, xdr.LedgerEntryData>();
+  const { entries } = await server.getLedgerEntries(...keys);
+  for (const e of entries) found.set(e.key.toXDR("base64"), e.val);
+
+  return asks.map(({ account, memo, trustline }) => {
+    const entry = found.get(account.toXDR("base64"));
+    if (!entry) return { ...MISSING, trustlines: new Set<string>() };
+    const flag = found.get(memo.toXDR("base64"));
+    const trustlines = new Set<string>();
+    if (trustline && found.has(trustline.toXDR("base64"))) trustlines.add(TOKEN.asset);
+    return {
+      exists: true,
+      nativeBalance: (entry.value as xdr.AccountEntry).balance,
+      trustlines,
+      memoRequired: flag !== undefined && new TextDecoder().decode((flag.value as xdr.DataEntry).dataValue.value) === "1",
+    };
+  });
 }
 
 /** Create and fund a testnet account. Friendbot ignores accounts it already funded. */
@@ -59,15 +85,4 @@ export function explorerTx(hash: string): string {
 
 export function explorerAccount(address: string): string {
   return `${NETWORK.explorer}/${isContractAddress(address) ? "contract" : "account"}/${address}`;
-}
-
-/** "123.4567890" (Horizon's balance format) to stroops. */
-function toStroops(balance: string): bigint {
-  const [whole, fraction = ""] = balance.split(".");
-  return BigInt(whole) * 10_000_000n + BigInt(fraction.padEnd(7, "0").slice(0, 7));
-}
-
-interface HorizonAccount {
-  balances: { asset_type: string; balance: string; asset_code?: string; asset_issuer?: string }[];
-  data?: Record<string, string>;
 }

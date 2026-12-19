@@ -1,5 +1,6 @@
-import { useMemo, useState } from "react";
-import { MORA_CONTRACT_ID, TOKEN } from "./config";
+import { useEffect, useMemo, useState } from "react";
+import { TOKEN } from "./config";
+import { Cta, Faq, Footer, Hero, HowItWorks, Marquee, MoneyFlow, Nav, Problem, Quote, Stats, useScrollReveal } from "./components/Landing";
 import { PaymentCard } from "./components/PaymentCard";
 import { SendFlow } from "./components/SendFlow";
 import { UndoBar } from "./components/UndoBar";
@@ -25,59 +26,56 @@ import { store, type DemoAccount, type Settings } from "./lib/store";
 export function App() {
   const [accounts, setAccounts] = useState<DemoAccount[]>(store.accounts);
   const [contacts, setContacts] = useState<Contact[]>(store.contacts);
+  useScrollReveal();
 
-  if (accounts.length === 0) {
-    return (
-      <Shell>
-        <Setup
-          onReady={(list) => {
-            setAccounts(list);
-            setContacts(store.contacts());
-          }}
-        />
-      </Shell>
-    );
-  }
   return (
-    <Shell
-      onReset={() => {
-        store.reset();
-        setAccounts([]);
-        setContacts([]);
-      }}
-    >
-      <Demo accounts={accounts} contacts={contacts} />
-    </Shell>
-  );
-}
-
-function Shell({ children, onReset }: { children: React.ReactNode; onReset?: () => void }) {
-  return (
-    <div className="shell">
-      <header className="header">
-        <div className="brand">
-          <span className="brand__mark" aria-hidden />
-          <div>
-            <div className="brand__name">Mora</div>
-            <div className="brand__tag">Send with an undo window</div>
-          </div>
-        </div>
-        <nav className="header__meta">
-          <span className="pill">Stellar testnet</span>
-          <a className="pill pill--link" href={explorerAccount(MORA_CONTRACT_ID)} target="_blank" rel="noreferrer">
-            Contract {shortAddress(MORA_CONTRACT_ID)}
-          </a>
-          {onReset && (
-            <button className="pill pill--button" onClick={onReset}>
-              Reset demo
-            </button>
-          )}
-        </nav>
-      </header>
-      <main>{children}</main>
-      <footer className="footer">
-        Testnet only. Demo keys live in this browser and hold no real value.
-      </footer>
+    <div className="lp">
+      <Nav />
+      <main>
+        <Hero />
+        <Marquee />
+        <section className="lp-stage" id="try" aria-label="Live demo">
+          <figure>
+            {accounts.length === 0 ? (
+              <Setup
+                onReady={(list) => {
+                  setAccounts(list);
+                  setContacts(store.contacts());
+                }}
+              />
+            ) : (
+              <Demo accounts={accounts} contacts={contacts} />
+            )}
+          </figure>
+          <p className="lp-stage__note">
+            {accounts.length === 0 ? (
+              "The real app, on Stellar's test network with practice money. Nothing here has any value."
+            ) : (
+              <>
+                Try it: pay Bob and undo it · pay Carol, who you've paid before · paste the address "Carol" sent you.{" "}
+                <button
+                  className="lp-textlink"
+                  onClick={() => {
+                    store.reset();
+                    setAccounts([]);
+                    setContacts([]);
+                  }}
+                >
+                  Start over
+                </button>
+              </>
+            )}
+          </p>
+        </section>
+        <Problem />
+        <HowItWorks />
+        <Stats />
+        <Quote />
+        <MoneyFlow />
+        <Faq />
+        <Cta />
+      </main>
+      <Footer />
     </div>
   );
 }
@@ -87,18 +85,20 @@ function Setup({ onReady }: { onReady: (accounts: DemoAccount[]) => void }) {
   const [error, setError] = useState<string | null>(null);
 
   return (
-    <section className="setup card">
-      <h1>Crypto payments can't be undone. Mora gives you a window.</h1>
+    <div className="setup">
+      <h3>Set up your practice accounts</h3>
       <p>
-        Every payment goes through a Stellar smart contract that holds it for a short undo window. Checks before you send
-        decide how long: 30 seconds for people you trust, longer for new or suspicious addresses.
+        We'll create four accounts on Stellar's test network and fill them with practice money. It takes about 30
+        seconds.
       </p>
-      <p className="muted">
-        The demo creates real testnet accounts: Alice (you), Bob (new to Alice), Carol (paid twice before), and Corner
-        Café (a shop that only takes final payments). It takes about 30 seconds.
-      </p>
+      <div className="cast">
+        <div><strong>Alice</strong>You, the sender</div>
+        <div><strong>Bob</strong>Someone new to you</div>
+        <div><strong>Carol</strong>A friend you've paid twice</div>
+        <div><strong>Corner Café</strong>A shop that turned undo off</div>
+      </div>
       <button
-        className="button button--primary"
+        className="lp-btn dark"
         disabled={step !== null}
         onClick={async () => {
           setError(null);
@@ -111,11 +111,11 @@ function Setup({ onReady }: { onReady: (accounts: DemoAccount[]) => void }) {
           }
         }}
       >
-        {step ? "Setting up…" : "Set up the demo"}
+        {step ? "Setting up…" : "Create practice accounts"}
       </button>
       {step && <p className="muted progress">{step}</p>}
       {error && <p className="error">{error}</p>}
-    </section>
+    </div>
   );
 }
 
@@ -163,7 +163,7 @@ function Demo({ accounts, contacts }: { accounts: DemoAccount[]; contacts: Conta
       <section className="panel">
         <div className="panel__head">
           <div>
-            <div className="eyebrow">Sender</div>
+            <div className="eyebrow">You are sending</div>
             <h2>{wallet ? "Your wallet" : alice.name}</h2>
             <a className="mono muted" href={explorerAccount(sender.address)} target="_blank" rel="noreferrer">
               {shortAddress(sender.address, 6, 6)}
@@ -174,20 +174,20 @@ function Demo({ accounts, contacts }: { accounts: DemoAccount[]; contacts: Conta
 
         <div className="toolbar">
           <Toggle
-            label="Demo timing"
-            hint="🟡 1 min, 🔴 3 min instead of 10 min and 24 h"
+            label="Short timers for the demo"
+            hint="Undo windows of 1 and 3 minutes instead of 10 minutes and 24 hours"
             checked={settings.timing === "demo"}
             onChange={(on) => updateSettings({ ...settings, timing: on ? "demo" : "real" })}
           />
           <Toggle
-            label="Return unconfirmed 🔴"
-            hint="A 🔴 payment comes back unless the recipient confirms it"
+            label="Risky payments need a yes"
+            hint="A risky payment comes back to you unless the person you paid confirms it's them"
             checked={settings.returnUnconfirmed}
             onChange={(on) => updateSettings({ ...settings, returnUnconfirmed: on })}
           />
           {wallet ? (
             <button className="link" onClick={() => setWallet(null)}>
-              Use demo Alice
+              Back to Alice
             </button>
           ) : (
             <button
@@ -196,7 +196,7 @@ function Demo({ accounts, contacts }: { accounts: DemoAccount[]; contacts: Conta
                 setWalletError(null);
                 try {
                   const signer = await connectWallet();
-                  if (!signer) return setWalletError("No Freighter-compatible wallet found in this browser.");
+                  if (!signer) return setWalletError("No Freighter wallet found in this browser.");
                   await fundWithFriendbot(signer.address).catch(() => undefined);
                   setWallet(signer);
                 } catch (e) {
@@ -204,7 +204,7 @@ function Demo({ accounts, contacts }: { accounts: DemoAccount[]; contacts: Conta
                 }
               }}
             >
-              Use my wallet
+              Connect my wallet
             </button>
           )}
         </div>
@@ -225,7 +225,7 @@ function Demo({ accounts, contacts }: { accounts: DemoAccount[]; contacts: Conta
 
         <PaymentList
           title="Your payments"
-          empty="Payments you send show up here."
+          empty="Payments you send will show up here."
           payments={sent}
           render={(p) => (
             <PaymentCard
@@ -255,7 +255,7 @@ function Demo({ accounts, contacts }: { accounts: DemoAccount[]; contacts: Conta
       <section className="panel panel--recipient">
         <div className="panel__head">
           <div>
-            <div className="eyebrow">Recipient</div>
+            <div className="eyebrow">What they see</div>
             <div className="switch">
               {recipients.map((r, i) => (
                 <button key={r.address} className={`switch__item ${i === recipientIndex ? "switch__item--on" : ""}`} onClick={() => setRecipientIndex(i)}>
@@ -273,8 +273,8 @@ function Demo({ accounts, contacts }: { accounts: DemoAccount[]; contacts: Conta
         <FinalOnlySetting signer={recipient} name={recipientAccount.name} />
 
         <PaymentList
-          title="Incoming"
-          empty={`Payments to ${recipientAccount.name} show up here.`}
+          title="Coming in"
+          empty={`Payments to ${recipientAccount.name} will show up here.`}
           payments={received}
           render={(p) => (
             <PaymentCard
@@ -291,7 +291,11 @@ function Demo({ accounts, contacts }: { accounts: DemoAccount[]; contacts: Conta
         />
       </section>
 
-      {error && <p className="error error--floating">Could not reach testnet: {error}</p>}
+      {error && (
+        <p className="error error--floating" title={error}>
+          Stellar's test network isn't answering right now. Trying again…
+        </p>
+      )}
     </div>
   );
 }
@@ -323,10 +327,10 @@ function Balance({ value }: { value?: bigint }) {
   );
 }
 
-function Toggle(props: { label: string; hint: string; checked: boolean; onChange: (on: boolean) => void }) {
+function Toggle(props: { label: string; hint: string; checked: boolean; disabled?: boolean; onChange: (on: boolean) => void }) {
   return (
     <label className="toggle" title={props.hint}>
-      <input type="checkbox" checked={props.checked} onChange={(e) => props.onChange(e.target.checked)} />
+      <input type="checkbox" checked={props.checked} disabled={props.disabled} onChange={(e) => props.onChange(e.target.checked)} />
       <span className="toggle__track" aria-hidden />
       {props.label}
     </label>
@@ -337,20 +341,28 @@ function FinalOnlySetting({ signer, name }: { signer: Signer; name: string }) {
   const [enabled, setEnabled] = useState<boolean | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [checkedFor, setCheckedFor] = useState<string | null>(null);
 
-  if (checkedFor !== signer.address) {
-    setCheckedFor(signer.address);
+  // Look up this account's setting; ignore a late answer for an account we've since switched away from.
+  useEffect(() => {
+    let current = true;
     setEnabled(null);
-    isFinalOnly(signer.address).then(setEnabled, () => setEnabled(false));
-  }
+    setError(null);
+    isFinalOnly(signer.address).then(
+      (on) => current && setEnabled(on),
+      () => current && setEnabled(false),
+    );
+    return () => {
+      current = false;
+    };
+  }, [signer.address]);
 
   return (
     <div className="final-only">
       <Toggle
-        label="Final payments only"
-        hint="For shops: buyers cannot undo payments to this account"
+        label="Turn off undo for payments to me"
+        hint="For shops: people who pay this account can't take the money back"
         checked={enabled === true}
+        disabled={busy || enabled === null}
         onChange={async (on) => {
           setBusy(true);
           setError(null);
@@ -365,7 +377,11 @@ function FinalOnlySetting({ signer, name }: { signer: Signer; name: string }) {
         }}
       />
       <span className="muted">
-        {busy ? "Saving on-chain…" : enabled ? `${name} gets every payment at once; buyers can't undo.` : "Senders get an undo window."}
+        {busy
+          ? "Saving…"
+          : enabled
+            ? `Payments to ${name} arrive instantly. Nobody can undo them.`
+            : "People who pay you get a short undo window."}
       </span>
       {error && <p className="error">{error}</p>}
     </div>

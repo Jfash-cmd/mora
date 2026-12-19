@@ -19,7 +19,7 @@ export function UndoBar({ payment, recipient, now, onUndo }: UndoBarProps) {
   return (
     <div className="undobar" role="status">
       <span>
-        Sent to {recipient} <span className="muted">· {formatCountdown(left)}</span>
+        Sent to {recipient} <span className="muted">· undo for {formatCountdown(left)}</span>
       </span>
       {error && <span className="error">{error}</span>}
       <button

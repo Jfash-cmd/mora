@@ -81,12 +81,12 @@ export function PaymentCard(props: PaymentCardProps) {
             )}
             {onConfirm && (
               <button className="button" onClick={() => act("confirm", onConfirm)} disabled={busy !== null}>
-                {busy === "confirm" ? "Finalizing…" : "Looks right"}
+                {busy === "confirm" ? "Sending…" : "It's right, send now"}
               </button>
             )}
             {onAcknowledge && !p.acknowledged && (
               <button className="button" onClick={() => act("ack", onAcknowledge)} disabled={busy !== null}>
-                {busy === "ack" ? "Confirming…" : "It's me ✓"}
+                {busy === "ack" ? "Confirming…" : "Yes, that's me"}
               </button>
             )}
           </div>
@@ -94,7 +94,7 @@ export function PaymentCard(props: PaymentCardProps) {
         {pending && !open && onFinalize && left < -FINALIZE_GRACE_SECS && (
           <div className="payment__actions">
             <button className="button" onClick={() => act("finalize", onFinalize)} disabled={busy !== null}>
-              {busy === "finalize" ? "Finalizing…" : "Finalize now"}
+              {busy === "finalize" ? "Completing…" : "Complete the payment"}
             </button>
           </div>
         )}
@@ -107,17 +107,17 @@ export function PaymentCard(props: PaymentCardProps) {
 function statusLine(p: PaymentView, perspective: Perspective, open: boolean, left: number, who: string): string {
   switch (p.status) {
     case Status.Final:
-      return p.finalizeAt === p.sentAt ? "Final on arrival" : perspective === "sender" ? `Delivered to ${who}` : "Yours now";
+      return p.finalizeAt === p.sentAt ? "Arrived instantly" : perspective === "sender" ? `Arrived · ${who} has it` : "Arrived · it's yours";
     case Status.Undone:
-      return perspective === "sender" ? "Undone · the full amount came back" : "The sender undid this payment";
+      return perspective === "sender" ? "Undone · all of it came back to you" : "The sender took this payment back";
     case Status.Returned:
-      return perspective === "sender" ? "Returned to you at the deadline" : "Went back to the sender";
+      return perspective === "sender" ? "Came back to you: they never confirmed" : "Went back: you didn't confirm in time";
     case Status.Pending: {
-      if (!open) return "Window closed · finalizing…";
+      if (!open) return "Time's up · completing the payment…";
       const clock = formatCountdown(left);
-      const ack = p.acknowledged ? " · recipient confirmed ✓" : "";
-      const returns = p.expiry === ExpiryRule.ReturnUnlessAcknowledged && !p.acknowledged ? " · returns unless confirmed" : "";
-      return perspective === "sender" ? `You can undo for ${clock}${ack}${returns}` : `Not yours yet · final in ${clock}`;
+      const ack = p.acknowledged ? ` · ${who} confirmed it's them` : "";
+      const returns = p.expiry === ExpiryRule.ReturnUnlessAcknowledged && !p.acknowledged ? " · comes back unless they confirm" : "";
+      return perspective === "sender" ? `You can undo for ${clock}${ack}${returns}` : `On its way · yours in ${clock}`;
     }
   }
 }

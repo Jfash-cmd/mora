@@ -7,10 +7,10 @@ import type { Signer } from "../lib/signers";
 import { isValidAddress } from "../lib/stellar";
 import type { PaymentMeta, Settings } from "../lib/store";
 
-const LEVEL_COPY: Record<RiskLevel, { icon: string; title: string }> = {
-  trusted: { icon: "🟢", title: "Trusted" },
-  check: { icon: "🟡", title: "Check" },
-  caution: { icon: "🔴", title: "Caution" },
+const LEVEL_COPY: Record<RiskLevel, { title: string }> = {
+  trusted: { title: "Someone you know" },
+  check: { title: "Someone new" },
+  caution: { title: "Something looks wrong" },
 };
 
 const STATE_ICON: Record<Check["state"], string> = { pass: "✓", warn: "!", fail: "✕", info: "i" };
@@ -96,7 +96,7 @@ export function SendFlow({ signer, contacts, payments, settings, lookalikeDemo, 
 
   return (
     <section className="card send">
-      <h3 className="card__title">Send {TOKEN.code}</h3>
+      <h3 className="card__title">Send money</h3>
 
       <div className="contacts" role="group" aria-label="Contacts">
         {contacts.map((c) => (
@@ -114,11 +114,11 @@ export function SendFlow({ signer, contacts, payments, settings, lookalikeDemo, 
       </div>
 
       <label className="field">
-        <span>To</span>
+        <span>Who are you paying?</span>
         <input
           value={to}
           onChange={(e) => setTo(e.target.value)}
-          placeholder="Paste a Stellar address (G… or C…)"
+          placeholder="Pick a contact, or paste a Stellar address"
           spellCheck={false}
           disabled={!editing}
         />
@@ -126,12 +126,12 @@ export function SendFlow({ signer, contacts, payments, settings, lookalikeDemo, 
       </label>
       {lookalikeDemo && editing && (
         <button className="link demo-hint" onClick={() => setTo(lookalikeDemo.address)}>
-          Demo: paste the address “{lookalikeDemo.of}” sent you in a chat
+          Paste the address “{lookalikeDemo.of}” sent you (it's a scam copy)
         </button>
       )}
 
       <label className="field">
-        <span>Amount</span>
+        <span>How much?</span>
         <div className="field__amount">
           <input
             value={amountText}
@@ -146,17 +146,17 @@ export function SendFlow({ signer, contacts, payments, settings, lookalikeDemo, 
 
       {editing && (
         <button className="button button--primary" disabled={!canReview} onClick={review}>
-          Review
+          Check and continue
         </button>
       )}
 
       {stage !== "compose" && (
         <div className="checklist" aria-live="polite">
-          {!report && <p className="muted">Checking the address…</p>}
+          {!report && <p className="muted">Checking who you're paying…</p>}
           {report && allPassed && !expanded && stage !== "checking" ? (
             <button className="checklist__summary" onClick={() => setExpanded(true)}>
               <span className="tick tick--pass">✓</span> {report.checks.filter((c) => c.state === "pass").length} checks
-              passed <span className="muted">· show</span>
+              passed <span className="muted">· see them</span>
             </button>
           ) : (
             report?.checks.map((check, i) => (
@@ -176,47 +176,48 @@ export function SendFlow({ signer, contacts, payments, settings, lookalikeDemo, 
         <>
           {report.finalOnly ? (
             <div className="banner banner--final">
-              <strong>{contact?.name ?? "This recipient"} accepts final payments only.</strong> It arrives at once and
-              cannot be undone.
+              <strong>{contact?.name ?? "This recipient"} has turned undo off.</strong> This payment arrives instantly
+              and can't be taken back.
             </div>
           ) : (
             <div className={`banner banner--${report.level}`}>
               <strong>
-                {LEVEL_COPY[report.level].icon} {LEVEL_COPY[report.level].title}
+                <i className={`dot dot--${report.level}`} />
+                {LEVEL_COPY[report.level].title}
               </strong>{" "}
-              · you can undo for {formatDuration(windowSecs)}
-              {settings.timing === "demo" && report.level !== "trusted" && <span className="muted"> (demo timing)</span>}
-              {report.level !== "trusted" && <div className="banner__reason">{report.reason}</div>}
+              {" "}· you can undo for {formatDuration(windowSecs)}
+              {settings.timing === "demo" && report.level !== "trusted" && <span className="muted"> (shortened for the demo)</span>}
+              {report.level !== "trusted" && !report.lookalike && <div className="banner__reason">{report.reason}</div>}
             </div>
           )}
 
           {report.level === "caution" && report.lookalike && (
             <div className="compare">
               <div className="compare__row">
-                <span className="compare__who">You are sending to</span>
+                <span className="compare__who">The address you pasted</span>
                 <AddressDiff address={recipient} differs={report.lookalike.differs} />
               </div>
               <div className="compare__row">
-                <span className="compare__who">{report.lookalike.contact.name}'s saved address</span>
-                <AddressDiff address={report.lookalike.contact.address} differs={report.lookalike.differs} />
+                <span className="compare__who">{report.lookalike.contact.name}'s real address</span>
+                <AddressDiff address={report.lookalike.contact.address} differs={report.lookalike.differs} real />
               </div>
               <p className="compare__ask">
-                Ask {report.lookalike.contact.name} to confirm the address another way, such as a call, before you
-                send {amount !== null && `${formatAmount(amount)} ${TOKEN.code}`}.
+                Same start, same end, different middle. That's how scam copies work. Call{" "}
+                {report.lookalike.contact.name} and check before you send {amount !== null && `${formatAmount(amount)} ${TOKEN.code}`}.
               </p>
             </div>
           )}
 
           {report.blocked && (
             <label className="override">
-              <input type="checkbox" checked={override} onChange={(e) => setOverride(e.target.checked)} />I have checked
-              this address. Send it with the longest undo window.
+              <input type="checkbox" checked={override} onChange={(e) => setOverride(e.target.checked)} />I've checked
+              with them. Send anyway, with the longest undo time.
             </label>
           )}
 
           <div className="actions">
             <button className="button" onClick={() => setStage("compose")} disabled={stage === "sending"}>
-              Edit
+              Go back
             </button>
             <button
               className={`button button--primary ${report.finalOnly ? "" : `button--${report.level}`}`}
@@ -237,9 +238,9 @@ export function SendFlow({ signer, contacts, payments, settings, lookalikeDemo, 
 }
 
 /** An address with the part that differs from a lookalike highlighted. */
-function AddressDiff({ address, differs: [start, end] }: { address: string; differs: [number, number] }) {
+function AddressDiff({ address, differs: [start, end], real }: { address: string; differs: [number, number]; real?: boolean }) {
   return (
-    <code className="address-diff">
+    <code className={`address-diff ${real ? "address-diff--real" : ""}`}>
       <span className="address-diff__same">{address.slice(0, start)}</span>
       <mark>{address.slice(start, end)}</mark>
       <span className="address-diff__same">{address.slice(end)}</span>
